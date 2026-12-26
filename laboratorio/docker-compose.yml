@@ -1,0 +1,30 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: nexo_mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"   # Interfaz web local para consultar correos
+    networks:
+      - nexo_lab_net
+
+  gophish:
+    image: gophish/gophish:0.12.1
+    container_name: nexo_gophish
+    restart: unless-stopped
+    depends_on:
+      - mailpit
+    ports:
+      - "127.0.0.1:3333:3333"   # Panel administrativo (admin)
+      - "127.0.0.1:8888:80"     # Servidor de landing pages (phish server)
+    volumes:
+      - gophish_data:/opt/gophish/data
+    networks:
+      - nexo_lab_net
+
+networks:
+  nexo_lab_net:
+    driver: bridge
+
+volumes:
+  gophish_data:
